@@ -1,0 +1,331 @@
+# Omnicron-Lisp Migration Inventory
+# Verified: 2026-07-15
+# Status: Phase B verification complete
+
+components:
+  - component_id: omi-lisp.null_node
+    name: NULL Node
+    source:
+      repository: omi-lisp
+      path: src/omi_lisp.h
+      commit: "c545096852be2229a6bfdbe43fc2a32f88905168"
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: inherited
+      preserves:
+        - OMI_LISP_NODE_NULL kind
+        - omi_lisp_null() function
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - null node is not pair
+      - null node is not symbol
+
+  - component_id: omi-lisp.pair_node
+    name: PAIR Node
+    source:
+      repository: omi-lisp
+      path: src/omi_lisp.h
+      commit: "c545096852be2229a6bfdbe43fc2a32f88905168"
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: inherited
+      preserves:
+        - OMI_LISP_NODE_PAIR kind
+        - car/cdr fields
+        - omi_lisp_pair() function
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - pair node has car and cdr
+
+  - component_id: omi-lisp.car_cdr
+    name: CAR/CDR Relation
+    source:
+      repository: omi-lisp
+      path: src/omi_lisp.h
+      commit: "c545096852be2229a6bfdbe43fc2a32f88905168"
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: inherited
+      preserves:
+        - car field
+        - cdr field
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - car returns first element
+      - cdr returns rest
+
+  - component_id: omi-lisp.sp_boundary
+    name: SP Readability Boundary
+    source:
+      repository: omi-lisp
+      path: src/omi_lisp.h
+      commit: "c545096852be2229a6bfdbe43fc2a32f88905168"
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: inherited
+      preserves:
+        - sp_seen parameter
+        - non-candidate if sp_seen == 0
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - sp_seen=0 returns non-candidate
+      - sp_seen=1 returns candidate
+
+  - component_id: omi-lisp.candidate
+    name: Candidate Structure
+    source:
+      repository: omi-lisp
+      path: src/omi_lisp.h
+      commit: "c545096852be2229a6bfdbe43fc2a32f88905168"
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: inherited
+      preserves:
+        - root field
+        - is_candidate field
+        - accepted = 0
+        - validated = 0
+        - receipted = 0
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - candidate flags default to 0
+
+  - component_id: omi-lisp.non_authority
+    name: Non-Authority Flags
+    source:
+      repository: omi-lisp
+      path: src/omi_lisp.h
+      commit: "c545096852be2229a6bfdbe43fc2a32f88905168"
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: inherited
+      preserves:
+        - accepted = false
+        - validated = false
+        - receipted = false
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - all authority flags are false
+
+  - component_id: omi-lisp.lower_seed
+    name: Lower Seed Constructor
+    source:
+      repository: omi-lisp
+      path: src/omi_lisp.h
+      commit: "c545096852be2229a6bfdbe43fc2a32f88905168"
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: inherited
+      preserves:
+        - (NULL . NULL) seed
+        - omi_lisp_lower_seed() function
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - lower_seed returns valid candidate
+
+  - component_id: omi-lisp.lower_pair
+    name: Lower Pair Constructor
+    source:
+      repository: omi-lisp
+      path: src/omi_lisp.h
+      commit: "c545096852be2229a6bfdbe43fc2a32f88905168"
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: inherited
+      preserves:
+        - car/cdr parameters
+        - sp_seen gate
+        - omi_lisp_lower_pair() function
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - lower_pair with sp_seen=0 returns non-candidate
+      - lower_pair with sp_seen=1 returns candidate
+
+  - component_id: omi-lisp.lower_symbol
+    name: Lower Symbol Constructor
+    source:
+      repository: omi-lisp
+      path: src/omi_lisp.h
+      commit: "c545096852be2229a6bfdbe43fc2a32f88905168"
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: inherited
+      preserves:
+        - symbol string
+        - sp_seen gate
+        - omi_lisp_lower_symbol() function
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - lower_symbol with sp_seen=0 returns non-candidate
+      - lower_symbol with sp_seen=1 returns candidate
+
+  - component_id: omi-lisp.candidate_is_seed
+    name: Candidate Is Seed
+    source:
+      repository: omi-lisp
+      path: src/omi_lisp.h
+      commit: "c545096852be2229a6bfdbe43fc2a32f88905168"
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: inherited
+      preserves:
+        - omi_lisp_candidate_is_seed() function
+      adds: []
+      excludes: []
+    status:
+      source: implemented
+      target: proposed
+    tests:
+      - is_seed returns true for (NULL . NULL)
+      - is_seed returns false for other candidates
+
+planned_components:
+  - component_id: omnicron-lisp.scope_form
+    name: Scope Form
+    source:
+      repository: omnicron-canon
+      path: 03-EPISTEMIC-SCOPE.md
+      commit: pending
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - (scope F G R U) form
+        - FS/GS/RS/US topology
+      excludes: []
+    status:
+      source: proposed
+      target: proposed
+    tests:
+      - scope form lowers to Scope4 candidate
+
+  - component_id: omnicron-lisp.codec_form
+    name: Codec Form
+    source:
+      repository: omnicron-canon
+      path: 01-COBS-CONS.md
+      commit: pending
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - (codec profile) form
+        - COBS-CONS encoding
+      excludes: []
+    status:
+      source: proposed
+      target: proposed
+    tests:
+      - codec form lowers to codec candidate
+
+  - component_id: omnicron-lisp.cell_form
+    name: Cell Form
+    source:
+      repository: omnicron-canon
+      path: 02-EPISTEMIC-CELL.md
+      commit: pending
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - (cell scope) form
+        - cell profile selection
+      excludes: []
+    status:
+      source: proposed
+      target: proposed
+    tests:
+      - cell form lowers to cell candidate
+
+  - component_id: omnicron-lisp.activate_form
+    name: Activate Form
+    source:
+      repository: omnicron-canon
+      path: 06-EPISTEMIC-ACTIVATION.md
+      commit: pending
+    target:
+      repository: omnicron-lisp
+      path: include/omnicron_lisp.h
+    migration:
+      mode: new
+      preserves: []
+      adds:
+        - (activate state) form
+        - ternary activation (-1/0/+1)
+      excludes: []
+    status:
+      source: proposed
+      target: proposed
+    tests:
+      - activate form lowers to activation candidate
+
+excluded_sources:
+  - path: /home/main/omi/omnicron
+    reason: inactive experimental repository; not part of current extension
+  - path: /root/omnicron
+    reason: legacy external tree; not part of current extension
