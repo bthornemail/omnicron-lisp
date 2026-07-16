@@ -59,6 +59,11 @@ int main(void) {
     /* Test scope form with sp_seen=1 */
     OmnicronLispCandidate c2 = omnicron_lisp_lower_scope(&scope, 1);
     assert(c2.is_candidate == 1);
+    assert(c2.kind == OMNICRON_LISP_FORM_SCOPE);
+    assert(c2.value.scope.fs == 1);
+    assert(c2.value.scope.gs == 0);
+    assert(c2.value.scope.rs == 1);
+    assert(c2.value.scope.us == 0);
     assert(c2.accepted == 0);
     assert(c2.validated == 0);
     assert(c2.receipted == 0);
@@ -67,6 +72,8 @@ int main(void) {
     /* Test codec form */
     OmnicronLispCandidate c3 = omnicron_lisp_lower_codec(OMNICRON_CODEC_COBS, 1);
     assert(c3.is_candidate == 1);
+    assert(c3.kind == OMNICRON_LISP_FORM_CODEC);
+    assert(c3.value.codec == OMNICRON_CODEC_COBS);
     assert(c3.accepted == 0);
     assert(c3.validated == 0);
     assert(c3.receipted == 0);
@@ -75,6 +82,8 @@ int main(void) {
     /* Test cell form */
     OmnicronLispCandidate c4 = omnicron_lisp_lower_cell(0x0A, 1);
     assert(c4.is_candidate == 1);
+    assert(c4.kind == OMNICRON_LISP_FORM_CELL);
+    assert(c4.value.cell == 0x0A);
     assert(c4.accepted == 0);
     assert(c4.validated == 0);
     assert(c4.receipted == 0);
@@ -82,9 +91,11 @@ int main(void) {
     
     /* Test activate form */
     OmnicronLispCandidate c5 = omnicron_lisp_lower_activate(
-        OMNICRON_ACTIVATION_POSITIVE, 1
+        OMNICRON_ACTIVATION_REQUEST_POSITIVE, 1
     );
     assert(c5.is_candidate == 1);
+    assert(c5.kind == OMNICRON_LISP_FORM_ACTIVATE);
+    assert(c5.value.activation == OMNICRON_ACTIVATION_REQUEST_POSITIVE);
     assert(c5.accepted == 0);
     assert(c5.validated == 0);
     assert(c5.receipted == 0);
@@ -95,11 +106,17 @@ int main(void) {
     assert(c6.is_candidate == 0);
     printf("  null scope: PASS\n");
     
-    /* Test invalid scope */
-    OmnicronLispScope bad_scope = { .fs = 0, .gs = 0, .rs = 0, .us = 0 };
+    /* Test invalid scope (non-binary) */
+    OmnicronLispScope bad_scope = { .fs = 2, .gs = 0, .rs = 0, .us = 0 };
     OmnicronLispCandidate c7 = omnicron_lisp_lower_scope(&bad_scope, 1);
-    assert(c7.is_candidate == 1);
-    printf("  zero scope: PASS\n");
+    assert(c7.is_candidate == 0);
+    printf("  invalid scope (non-binary): PASS\n");
+    
+    /* Test valid binary scope */
+    OmnicronLispScope valid_scope = { .fs = 1, .gs = 1, .rs = 0, .us = 1 };
+    OmnicronLispCandidate c8 = omnicron_lisp_lower_scope(&valid_scope, 1);
+    assert(c8.is_candidate == 1);
+    printf("  valid binary scope: PASS\n");
     
     printf("=== ALL TESTS PASS ===\n");
     return 0;

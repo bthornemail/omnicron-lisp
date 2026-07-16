@@ -69,11 +69,20 @@ int omnicron_lisp_candidate_is_seed(const OmnicronLispCandidate* c) {
 /* Scope form lowering                                                */
 /* ------------------------------------------------------------------ */
 
+static int scope_is_binary(const OmnicronLispScope* scope) {
+    return scope &&
+           scope->fs <= 1 &&
+           scope->gs <= 1 &&
+           scope->rs <= 1 &&
+           scope->us <= 1;
+}
+
 OmnicronLispCandidate omnicron_lisp_lower_scope(
     const OmnicronLispScope* scope,
     int sp_seen
 ) {
     OmnicronLispCandidate c;
+    c.kind = OMNICRON_LISP_FORM_SCOPE;
     c.root = omnicron_lisp_null();
     c.is_candidate = 0;
     c.accepted = 0;
@@ -82,7 +91,9 @@ OmnicronLispCandidate omnicron_lisp_lower_scope(
     
     if (!scope) return c;
     if (!sp_seen) return c;
+    if (!scope_is_binary(scope)) return c;
     
+    c.value.scope = *scope;
     c.is_candidate = 1;
     return c;
 }
@@ -96,6 +107,7 @@ OmnicronLispCandidate omnicron_lisp_lower_codec(
     int sp_seen
 ) {
     OmnicronLispCandidate c;
+    c.kind = OMNICRON_LISP_FORM_CODEC;
     c.root = omnicron_lisp_null();
     c.is_candidate = 0;
     c.accepted = 0;
@@ -107,6 +119,7 @@ OmnicronLispCandidate omnicron_lisp_lower_codec(
         return c;
     }
     
+    c.value.codec = profile;
     c.is_candidate = 1;
     return c;
 }
@@ -120,6 +133,7 @@ OmnicronLispCandidate omnicron_lisp_lower_cell(
     int sp_seen
 ) {
     OmnicronLispCandidate c;
+    c.kind = OMNICRON_LISP_FORM_CELL;
     c.root = omnicron_lisp_null();
     c.is_candidate = 0;
     c.accepted = 0;
@@ -129,6 +143,7 @@ OmnicronLispCandidate omnicron_lisp_lower_cell(
     if (!sp_seen) return c;
     if (scope > 0x0F) return c;
     
+    c.value.cell = scope;
     c.is_candidate = 1;
     return c;
 }
@@ -138,10 +153,11 @@ OmnicronLispCandidate omnicron_lisp_lower_cell(
 /* ------------------------------------------------------------------ */
 
 OmnicronLispCandidate omnicron_lisp_lower_activate(
-    OmnicronActivationState state,
+    OmnicronActivationRequest request,
     int sp_seen
 ) {
     OmnicronLispCandidate c;
+    c.kind = OMNICRON_LISP_FORM_ACTIVATE;
     c.root = omnicron_lisp_null();
     c.is_candidate = 0;
     c.accepted = 0;
@@ -149,11 +165,12 @@ OmnicronLispCandidate omnicron_lisp_lower_activate(
     c.receipted = 0;
     
     if (!sp_seen) return c;
-    if (state < OMNICRON_ACTIVATION_NEGATIVE || 
-        state > OMNICRON_ACTIVATION_POSITIVE) {
+    if (request < OMNICRON_ACTIVATION_REQUEST_INVALID || 
+        request > OMNICRON_ACTIVATION_REQUEST_POSITIVE) {
         return c;
     }
     
+    c.value.activation = request;
     c.is_candidate = 1;
     return c;
 }

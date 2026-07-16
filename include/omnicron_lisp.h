@@ -47,18 +47,6 @@ struct OmnicronLispNode {
 };
 
 /* ------------------------------------------------------------------ */
-/* Candidate                                                          */
-/* ------------------------------------------------------------------ */
-
-typedef struct {
-    const OmnicronLispNode* root;
-    int is_candidate;
-    int accepted;
-    int validated;
-    int receipted;
-} OmnicronLispCandidate;
-
-/* ------------------------------------------------------------------ */
 /* Form kinds                                                         */
 /* ------------------------------------------------------------------ */
 
@@ -74,17 +62,11 @@ typedef enum {
 /* ------------------------------------------------------------------ */
 
 typedef struct {
-    uint8_t fs;  /* source frame */
-    uint8_t gs;  /* target frame */
-    uint8_t rs;  /* relay frame */
-    uint8_t us;  /* user frame */
+    uint8_t fs;  /* file/source scope */
+    uint8_t gs;  /* group scope */
+    uint8_t rs;  /* record scope */
+    uint8_t us;  /* unit scope */
 } OmnicronLispScope;
-
-/* Lower scope form into candidate */
-OmnicronLispCandidate omnicron_lisp_lower_scope(
-    const OmnicronLispScope* scope,
-    int sp_seen
-);
 
 /* ------------------------------------------------------------------ */
 /* Codec form                                                         */
@@ -96,15 +78,52 @@ typedef enum {
     OMNICRON_CODEC_COBS_CONS = 2
 } OmnicronCodecProfile;
 
+/* ------------------------------------------------------------------ */
+/* Activate form                                                      */
+/* ------------------------------------------------------------------ */
+
+typedef enum {
+    OMNICRON_ACTIVATION_REQUEST_INVALID    = -1,
+    OMNICRON_ACTIVATION_REQUEST_UNRESOLVED = 0,
+    OMNICRON_ACTIVATION_REQUEST_POSITIVE   = 1
+} OmnicronActivationRequest;
+
+/* ------------------------------------------------------------------ */
+/* Candidate                                                          */
+/* ------------------------------------------------------------------ */
+
+typedef struct {
+    OmnicronLispFormKind kind;
+    
+    union {
+        OmnicronLispScope scope;
+        OmnicronCodecProfile codec;
+        uint8_t cell;
+        OmnicronActivationRequest activation;
+    } value;
+    
+    const OmnicronLispNode* root;
+    int is_candidate;
+    int accepted;
+    int validated;
+    int receipted;
+} OmnicronLispCandidate;
+
+/* ------------------------------------------------------------------ */
+/* Lowering functions                                                 */
+/* ------------------------------------------------------------------ */
+
+/* Lower scope form into candidate */
+OmnicronLispCandidate omnicron_lisp_lower_scope(
+    const OmnicronLispScope* scope,
+    int sp_seen
+);
+
 /* Lower codec form into candidate */
 OmnicronLispCandidate omnicron_lisp_lower_codec(
     OmnicronCodecProfile profile,
     int sp_seen
 );
-
-/* ------------------------------------------------------------------ */
-/* Cell form                                                          */
-/* ------------------------------------------------------------------ */
 
 /* Lower cell form into candidate */
 OmnicronLispCandidate omnicron_lisp_lower_cell(
@@ -112,19 +131,9 @@ OmnicronLispCandidate omnicron_lisp_lower_cell(
     int sp_seen
 );
 
-/* ------------------------------------------------------------------ */
-/* Activate form                                                      */
-/* ------------------------------------------------------------------ */
-
-typedef enum {
-    OMNICRON_ACTIVATION_NEGATIVE = -1,
-    OMNICRON_ACTIVATION_NONE     = 0,
-    OMNICRON_ACTIVATION_POSITIVE = 1
-} OmnicronActivationState;
-
 /* Lower activate form into candidate */
 OmnicronLispCandidate omnicron_lisp_lower_activate(
-    OmnicronActivationState state,
+    OmnicronActivationRequest request,
     int sp_seen
 );
 
