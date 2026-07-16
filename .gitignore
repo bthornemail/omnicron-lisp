@@ -1,0 +1,17 @@
+# Build outputs
+build/
+*.o
+
+# Test binaries
+tests/test_*
+
+# Editor artifacts
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
